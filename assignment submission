@@ -1,0 +1,59 @@
+
+import requests
+import os
+from urllib.parse import urlparse
+
+def fetch_image(url, directory="Fetched_Images"):
+    """
+    Fetches an image from a URL and saves it to a specified directory.
+    """
+    try:
+        # Create dir if it doesn't exist
+        os.makedirs(directory, exist_ok=True)
+
+        # Send GET request
+        response = requests.get(url, stream=True)
+        response.raise_for_status() # Exception for bad status codes
+
+        # Extract the files name from the URL
+        parsed_url = urlparse(url)
+        filename = os.path.basename(parsed_url.path)
+        if not filename: # if the url path doesn't have a file name
+            filename = "downloaded_image.jpg"
+
+        # Full path definition to save the image
+        save_path = os.path.join(directory, filename)
+
+        # Save the images in binary mode
+        with open(save_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                f.write(chunk)
+
+        print(f"✓ Successfully fetched: {filename}")
+        print(f"✓ Image saved to {save_path}\n")
+        print("Connection strengthened. Community enriched.")
+
+    except requests.exceptions.RequestException as e:
+        print(f"✗ Failed to fetch image: {e}")
+
+def main():
+    """
+    Main function to run the mage fetcher program.
+    """
+    print("Welcome to the Ubuntu Image Fetcher")
+    print("A tool for mindfully collecting images from the web\n")
+
+    # User prompt
+    image_url = input("Please enter the image URL: ")
+
+    # Only call the function if a URL is entered
+    if image_url:
+        fetch_image(image_url)
+    else:
+        print("✗ No URL entered. Exiting...")
+
+if __name__ == "__main__":
+    main()
+
+fetcher.py
+Displaying fetcher.py.
